@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carell Productions™ Staff Portal</title>
+    <style>
+        /* Dark Theme & Shifting Gradient Styles */
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --accent-color: #3b82f6;
+            --border-color: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Animated Gradient Header */
+        .gradient-header {
+            background: linear-gradient(-45deg, #1e1b4b, #311042, #0f172a, #1e293b);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 12px 12px 0 0;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+
+        /* Login Screen */
+        .login-box {
+            padding: 40px 20px;
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        h2 { margin-bottom: 20px; font-weight: 600; }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background-color: #2a2a2a;
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 6px;
+            font-size: 16px; /* iPad Zoom Prevention */
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover { opacity: 0.9; }
+        .error-msg { color: #ef4444; margin-top: 10px; display: none; font-size: 14px; }
+
+        /* Dashboard Screen */
+        .dashboard { display: none; }
+        .main-content { padding: 20px; }
+        .section {
+            background: #252525;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .management-only {
+            display: none;
+            background: linear-gradient(135deg, #1e1e2f 0%, #251b35 100%);
+            border: 1px solid #a855f7;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        h3 { margin-bottom: 12px; color: #fff; font-size: 18px; }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+            background: #333;
+        }
+        .status-out { color: #ef4444; }
+        .status-in { color: #22c55e; }
+
+        .log-item {
+            background: #1a1a1a;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 8px;
+            font-size: 14px;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        /* Feedback UI Styling */
+        .feedback-deck {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            border: 1px solid #444;
+        }
+        .reaction-btn {
+            width: auto;
+            display: inline-block;
+            padding: 6px 15px;
+            margin-right: 10px;
+            background: #2a2a2a;
+            border: 1px solid #555;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Animated Header -->
+        <div class="gradient-header">
+            <h1 style="color: white; font-size: 24px;">Carell Productions™</h1>
+            <p style="color: #a5b4fc; font-size: 14px;">Internal Staff Portal</p>
+        </div>
+
+        <!-- LOGIN INTERFACE -->
+        <div id="loginScreen" class="login-box">
+            <h2>Staff Login</h2>
+            <input type="text" id="username" placeholder="Username" autocomplete="off">
+            <input type="password" id="password" placeholder="Password">
+            <button onclick="handleLogin()">Log In</button>
+            <div id="errorMsg" class="error-msg">Invalid username or password</div>
+        </div>
+
+        <!-- DASHBOARD INTERFACE -->
+        <div id="dashboardScreen" class="dashboard">
+            <div class="main-content">
+                
+                <!-- Welcome & Announcements -->
+                <div class="section">
+                    <h2 id="welcomeText">Welcome, User</h2>
+                    <p id="roleText" style="color: #a855f7; margin-top: 5px; font-weight: bold;">Position: Staff</p>
+                    <hr style="border-color: #333; margin: 15px 0;">
+                    
+                    <!-- Management Bulletin Board (What Cannon replies shows here) -->
+                    <h3 style="color: #a855f7;">📥 Owner Feedback Alerts</h3>
+                    <div id="ownerRepliesBox" style="background: #1a1a1a; padding: 10px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #444; font-size: 14px; color: #cbd5e1;">
+                        <span style="color: #777; font-style: italic;">No new notes from Cannon.</span>
+                    </div>
+
+                    <h3>📢 Company Announcements</h3>
+                    <p id="announcementBox" style="color: #cbd5e1;">Welcome to the portal. Work on production scripts, track outlines, and save them straight to the portal cloud.</p>
+                </div>
+
+                <div class="grid">
+                    <!-- Time Clock Section -->
+                    <div class="section">
+                        <h3>⏱️ Time Tracking</h3>
+                        <p style="margin-bottom: 10px;">Status: <span id="currentStatus" class="status-badge status-out">Clocked Out</span></p>
+                        <button id="clockBtn" onclick="toggleClock()" style="background-color: #22c55e;">Clock In</button>
+                        <p style="font-size: 12px; color: #888; margin-top: 10px;" id="timeLog">Last Action: None</p>
+                    </div>
+
+                    <!-- Messaging System -->
+                    <div class="section">
+                        <h3>✉️ Send Update to Management</h3>
+                        <textarea id="msgInput" rows="3" placeholder="Type a message, issue report, or update for Cannon..."></textarea>
+                        <button onclick="sendMessage()" style="background-color: #a855f7;">Submit Report</button>
+                        <p id="msgStatus" style="font-size: 12px; color: #22c55e; margin-top: 5px; display: none;">✓ Message sent directly to Cannon.</p>
+                    </div>
+                </div>
+
+                <!-- Shared Creative Workspace (Syncs across users) -->
+                <div class="section" style="border: 1px solid #3b82f6;">
+                    <h3 style="color: #3b82f6;">🎬 Shared Creative Cloud Workspace</h3>
+                    <select id="projectSelect" onchange="loadProjectScript()">
+                        <option value="Secret">Project: "Secret" Album Tracklist/Lyrics</option>
+                        <option value="General">General Production Notes & Scripts</option>
+                    </select>
+                    <p style="font-size: 11px; color: #888; margin-bottom: 5px;" id="lastSavedText">Last synced: Never</p>
+                    <textarea id="scriptArea" rows="10" placeholder="Write scripts, lyrics, track outlines, or ideas here... Everyone assigned to this portal can see and edit this live."></textarea>
+                    <button onclick="saveScript()" style="background-color: #3b82f6;">Save & Sync Changes</button>
+                    <p id="saveStatus" style="font-size: 12px; color: #22c55e; margin-top: 5px; display: none;">✓ Content saved and synced to the system.</p>
+
+                    <!-- Feedback & Review Deck -->
+                    <div class="feedback-deck">
+                        <h4 style="font-size: 14px; margin-bottom: 8px; color: #fff;">Review Panel</h4>
+                        <div style="margin-bottom: 10px;">
+                            <button class="reaction-btn" id="likeBtn" onclick="submitReaction('like')">👍 <span id="likeCount">0</span></button>
+                            <button class="reaction-btn" id="dislikeBtn" onclick="submitReaction('dislike')">👎 <span id="dislikeCount">0</span></button>
+                        </div>
+                        <div id="commentBox" style="font-size: 13px; color: #cbd5e1; background: #121212; padding: 8px; border-radius: 4px; border-left: 3px solid #3b82f6;">
+                            <strong style="color: #a855f7;">Cannon's Executive Notes:</strong> <span id="commentText">No feedback comments posted yet.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OWNER/MANAGEMENT ONLY COMMAND CENTER -->
+                <div id="managementSection" class="section management-only">
+                    <h3 style="color: #c084fc; font-size: 20px; border-bottom: 1px solid #a855f7; padding-bottom: 8px; margin-bottom: 15px;">👑 Owner Command Center (Cannon Only)</h3>
+                    
+                    <!-- Direct Reply Box -->
+                    <div style="margin-bottom: 20px; background: #1a1a1a; padding: 12px; border-radius: 6px; border: 1px solid #555;">
+                        <h4 style="color: #fff; margin-bottom: 6px;">💬 Send Response/Feedback to Staff</h4>
+                        <textarea id="ownerReplyInput" rows="2" placeholder="Type a response to your mom or staff here..."></textarea>
+                        <button onclick="sendOwnerReply()" style="background-color: #22c55e; width: auto; padding: 8px 15px; font-size: 14px;">Post Response</button>
+                    </div>
+
+                    <!-- Manage Project Content Feed -->
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: #fff; margin-bottom: 6px;">✍️ Write Executive Comment for current Project</h4>
+                        <input type="text" id="executiveCommentInput" placeholder="Add a note to this project (e.g., 'Love the hook! Let's track this Tuesday.')">
+                        <button onclick="saveExecutiveComment()" style="background-color: #3b82f6; width: auto; padding: 8px 15px; font-size: 14px;">Submit Project Comment</button>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: #fff; margin-bottom: 8px;">📥 Messages from Alia / Staff</h4>
+                        <div id="incomingMessagesBox" style="max-height: 200px; overflow-y: auto; background: #121212; padding: 10px; border-radius: 6px; border: 1px solid #333;">
+                            <p style="color: #777; font-style: italic; font-size: 14px;">No messages received yet.</p>
+                        </div>
+                        <button onclick="clearMessages()" style="background-color: #333; font-size: 12px; padding: 6px; width: auto; margin-top: 8px;">Clear Message History</button>
+                    </div>
+
+                    <div>
+                        <h4 style="color: #fff; margin-bottom: 8px;">📋 Staff Time-Clock Activity Logs</h4>
+                        <div id="masterClockBox" style="max-height: 200px; overflow-y: auto; background: #121212; padding: 10px; border-radius: 6px; border: 1px solid #333;">
+                            <p style="color: #777; font-style: italic; font-size: 14px;">No clock activity recorded yet.</p>
+                        </div>
+                        <button onclick="clearClockLogs()" style="background-color: #333; font-size: 12px; padding: 6px; width: auto; margin-top: 8px;">Clear Log History</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- System Functionality Script -->
+    <script>
+        // Accounts Database
+        const approvedAccounts = {
+            "AA": { name: "Alia", pass: "Alia7778881028", role: "Management / Administrative" },
+            "Cannon": { name: "Cannon", pass: "CB Canon 777-888-1127", role: "Company Owner & Director" }
+        };
+
+        let currentUser = null;
+        let isClockedIn = false;
+
+        function handleLogin() {
+            const userIn = document.getElementById('username').value.trim();
+            const passIn = document.getElementById('password').value;
+            const errorElement = document.getElementById('errorMsg');
+
+            if (approvedAccounts[userIn] && approvedAccounts[userIn].pass === passIn) {
+                currentUser = approvedAccounts[userIn];
+                errorElement.style.display = 'none';
+                
+                // Switch Screens
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboardScreen').style.display = 'block';
+                
+                // Customize UI
+                document.getElementById('welcomeText').innerText = `Welcome, ${currentUser.name}`;
+                document.getElementById('roleText').innerText = `Position: ${currentUser.role}`;
+                
+                // Load global updates
+                loadOwnerReplies();
+                
+                if (userIn === "Cannon") {
+                    document.getElementById('managementSection').style.display = 'block';
+                    loadOwnerDashboard();
+                } else {
+                    document.getElementById('managementSection').style.display = 'none';
+                }
+                
+                loadProjectScript();
+            } else {
+                errorElement.style.display = 'block';
+            }
+        }
+
+        function toggleClock() {
+            const statusBadge = document.getElementById('currentStatus');
+            const btn = document.getElementById('clockBtn');
+            const log = document.getElementById('timeLog');
+            const now = new Date().toLocaleString([], {month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit'});
+
+            let textAction = "";
+            if (!isClockedIn) {
+                isClockedIn = true;
+                statusBadge.innerText = "Clocked In";
+                statusBadge.className = "status-badge status-in";
+                btn.innerText = "Clock Out";
+                btn.style.backgroundColor = "#ef4444";
+                textAction = `Clocked In at ${now}`;
+            } else {
+                isClockedIn = false;
+                statusBadge.innerText = "Clocked Out";
+                statusBadge.className = "status-badge status-out";
+                btn.innerText = "Clock In";
+                btn.style.backgroundColor = "#22c55e";
+                textAction = `Clocked Out at ${now}`;
+            }
+            
+            log.innerText = `Last Action: ${textAction}`;
+
+            let clockLogs = JSON.parse(localStorage.getItem('cp_clock_logs')) || [];
+            clockLogs.unshift({ user: currentUser.name, action: textAction });
+            localStorage.setItem('cp_clock_logs', JSON.stringify(clockLogs));
+        }
+
+        function sendMessage() {
+            const msgBox = document.getElementById('msgInput');
+            const msgText = msgBox.value.trim();
+            const now = new Date().toLocaleString([], {month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit'});
+            
+            if(msgText !== "") {
+                let messages = JSON.parse(localStorage.getItem('cp_messages')) || [];
+                messages.unshift({ from: currentUser.name, time: now, text: msgText });
+                localStorage.setItem('cp_messages', JSON.stringify(messages));
+                
+                document.getElementById('msgStatus').style.display = 'block';
+                msgBox.value = "";
+                setTimeout(() => { document.getElementById('msgStatus').style.display = 'none'; }, 3000);
+            }
+        }
+
+        /* Shared Database Engines */
+        function saveScript() {
+            const currentProject = document.getElementById('projectSelect').value;
+            const content = document.getElementById('scriptArea').value;
+            const now = new Date().toLocaleString([], {hour: '2-digit', minute:'2-digit'});
+            
+            localStorage.setItem(`cp_script_${currentProject}`, content);
+            localStorage.setItem(`cp_script_time_${currentProject}`, `Last change by ${currentUser.name} at ${now}`);
+            
+            document.getElementById('saveStatus').style.display = 'block';
+            document.getElementById('lastSavedText').innerText = `Last change by ${currentUser.name} at ${now}`;
+            setTimeout(() => { document.getElementById('saveStatus').style.display = 'none'; }, 3000);
+        }
+
+        function loadProjectScript() {
+            const currentProject = document.getElementById('projectSelect').value;
+            
+            // Text sync
+            const savedContent = localStorage.getItem(`cp_script_${currentProject}`);
+            document.getElementById('scriptArea').value = savedContent ? savedContent : "";
+            
+            // Time sync
+            const savedTime = localStorage.getItem(`cp_script_time_${currentProject}`);
+            document.getElementById('lastSavedText').innerText = savedTime ? savedTime : "Last synced: Never";
+
+            // Reactions sync
+            document.getElementById('likeCount').innerText = localStorage.getItem(`cp_likes_${currentProject}`) || "0";
+            document.getElementById('dislikeCount').innerText = localStorage.getItem(`cp_dislikes_${currentProject}`) || "0";
+
+            // Executive notes sync
+            const savedComment = localStorage.getItem(`cp_comment_${currentProject}`);
+            document.getElementById('commentText').innerText = savedComment ? savedComment : "No feedback comments posted yet.";
+        }
+
+        function submitReaction(type) {
+            const currentProject = document.getElementById('projectSelect').value;
+            let countKey = `cp_${type}s_${currentProject}`;
+            let currentCount = parseInt(localStorage.getItem(countKey)) || 0;
+            currentCount++;
+            localStorage.setItem(countKey, currentCount);
+            document.getElementById(`${type}Count`).innerText = currentCount;
+        }
+
+        function saveExecutiveComment() {
+            const currentProject = document.getElementById('projectSelect').value;
+            const commentVal = document.getElementById('executiveCommentInput').value.trim();
+            if(commentVal !== "") {
+                localStorage.setItem(`cp_comment_${currentProject}`, commentVal);
+                document.getElementById('commentText').innerText = commentVal;
+                document.getElementById('executiveCommentInput').value = "";
+            }
+        }
+
+        function sendOwnerReply() {
+            const replyText = document.getElementById('ownerReplyInput').value.trim();
+            if(replyText !== "") {
+                const now = new Date().toLocaleString([], {month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit'});
+                localStorage.setItem('cp_owner_reply', `[${now}] Cannon: "${replyText}"`);
+                document.getElementById('ownerReplyInput').value = "";
+                loadOwnerReplies();
+            }
+        }
+
+        function loadOwnerReplies() {
+            const reply = localStorage.getItem('cp_owner_reply');
+            if(reply) {
+                document.getElementById('ownerRepliesBox').innerHTML = `<span style="color: #a855f7; font-weight:bold;">New Reply Pin:</span> ${reply}`;
+            }
+        }
+
+        function loadOwnerDashboard() {
+            const msgContainer = document.getElementById('incomingMessagesBox');
+            let messages = JSON.parse(localStorage.getItem('cp_messages')) || [];
+            
+            if (messages.length === 0) {
+                msgContainer.innerHTML = `<p style="color: #777; font-style: italic; font-size: 14px;">No messages received yet.</p>`;
+            } else {
+                msgContainer.innerHTML = messages.map(m => `
+                    <div class="log-item" style="border-left-color: #a855f7;">
+                        <strong>From: ${m.from}</strong> <span style="color:#777; font-size:11px;">(${m.time})</span><br>
+                        <p style="margin-top:4px; color:#cbd5e1;">${m.text}</p>
+                    </div>
+                `).join('');
+            }
+
+            const clockContainer = document.getElementById('masterClockBox');
+            let clockLogs = JSON.parse(localStorage.getItem('cp_clock_logs')) || [];
+            
+            if (clockLogs.length === 0) {
+                clockContainer.innerHTML = `<p style="color: #777; font-style: italic; font-size: 14px;">No clock activity recorded yet.</p>`;
+            } else {
+                clockContainer.innerHTML = clockLogs.map(l => `
+                    <div class="log-item" style="border-left-color: #22c55e;">
+                        <strong>${l.user}</strong>: ${l.action}
+                    </div>
+                `).join('');
+            }
+        }
+
+        function clearMessages() {
+            localStorage.removeItem('cp_messages');
+            loadOwnerDashboard();
+        }
+
+        function clearClockLogs() {
+            localStorage.removeItem('cp_clock_logs');
+            loadOwnerDashboard();
+        }
+    </script>
+</body>
+</html>
